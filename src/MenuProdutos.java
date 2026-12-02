@@ -9,7 +9,7 @@ public class MenuProdutos {
  do {
  System.out.println();
  System.out.println("=== PRODUTOS — EMPRESA A ===");
- System.out.println("1-Cadastrar 2-Listar 3-Alterar 4-Excluir 0-Sair");
+ System.out.println("1-Cadastrar 2-Listar 3-Alterar 4-Excluir 5-Buscar por código 6-Listar estoque baixo 7-Valor total do estoque 0-Sair");
  opcao = lerInteiro("Opção: ");
  try {
  switch (opcao) {
@@ -25,9 +25,18 @@ public class MenuProdutos {
  case 4:
  excluir();
  break;
+ case 5:
+ buscarPorCodigo();
+ break;
+ case 6:
+ estoqueBaixo();
+ break;
+ case 7:
+ valorEstoque();
+ break;
  case 0:
  System.out.println("Fim do programa.");
-break;
+ break;
  default:
  System.out.println("Opção inválida.");
  }
@@ -79,6 +88,52 @@ break;
  System.out.println("Nenhum produto com o ID " + id + ".");
  }
  }
+ }
+
+ static void buscarPorCodigo() throws SQLException {
+    String codigo = lerTexto("Digite o código: ");
+
+    Produto p = dao.buscarPorCodigo(codigo);
+
+    if (p != null) {
+        System.out.println("Produto encontrado:");
+        System.out.println("Código: " + p.getCodigo());
+        System.out.println("Descrição: " + p.getDescricao());
+        System.out.println("Preço: R$ " + p.getPreco());
+        System.out.println("Estoque: " + p.getEstoque());
+    } else {
+        System.out.println("Produto não encontrado.");
+    }
+ }
+
+ static void estoqueBaixo() throws SQLException {
+    int limite = lerInteiro("Digite o limite de estoque: ");
+
+    List<Produto> produtos = dao.listarEstoqueBaixo(limite);
+
+    System.out.println("=== PRODUTOS COM ESTOQUE BAIXO ===");
+
+    if (produtos.isEmpty()) {
+        System.out.println("Nenhum produto encontrado.");
+        return;
+    }
+
+    for (Produto p : produtos) {
+        System.out.println(
+            p.getCodigo() + " - " +
+            p.getDescricao() + " | Estoque: " +
+            p.getEstoque()
+        );
+    }
+ }
+
+ static void valorEstoque() throws SQLException {
+    double total = dao.valorTotalEstoque();
+
+    System.out.printf(
+        "Valor total do estoque: R$ %.2f%n",
+        total
+    );
  }
 
  static String lerTexto(String pergunta) {

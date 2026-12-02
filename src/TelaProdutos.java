@@ -18,6 +18,9 @@ public class TelaProdutos extends JFrame {
  JButton btnAlterar = new JButton("Alterar");
  JButton btnExcluir = new JButton("Excluir");
  JButton btnLimpar = new JButton("Limpar");
+ JLabel lblPesquisa = new JLabel("Pesquisar descrição:");
+ JTextField txtPesquisa = new JTextField();
+ JButton btnPesquisar = new JButton("Pesquisar");
  // A tabela: o modelo guarda os dados, o JTable mostra
  String[] colunas = {"ID", "Código", "Descrição", "Preço", "Estoque"};
  DefaultTableModel modelo = new DefaultTableModel(colunas, 0) {
@@ -33,7 +36,7 @@ public class TelaProdutos extends JFrame {
  // 2. Construtor: monta a tela
  public TelaProdutos() {
  setTitle("Cadastro de Produtos");
- setSize(640, 430);
+ setSize(640, 450);
  setLayout(null);
  setLocationRelativeTo(null);
  setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -52,7 +55,10 @@ public class TelaProdutos extends JFrame {
  btnAlterar.setBounds( 130, 130, 100, 30);
  btnExcluir.setBounds( 240, 130, 100, 30);
  btnLimpar.setBounds( 350, 130, 100, 30);
- rolagem.setBounds( 20, 175, 580, 185);
+ lblPesquisa.setBounds( 20, 170, 140, 25);
+ txtPesquisa.setBounds( 160, 170, 300, 25);
+ btnPesquisar.setBounds(470, 170, 130, 25);
+ rolagem.setBounds( 20, 210, 580, 155);
  add(lblTitulo);
  add(lblCodigo);
  add(txtCodigo);
@@ -66,6 +72,9 @@ public class TelaProdutos extends JFrame {
  add(btnAlterar);
  add(btnExcluir);
  add(btnLimpar);
+ add(lblPesquisa);
+ add(txtPesquisa);
+ add(btnPesquisar);
  add(rolagem);
  // largura de cada coluna da tabela
  tabela.getColumnModel().getColumn(0).setPreferredWidth(40);
@@ -78,6 +87,7 @@ public class TelaProdutos extends JFrame {
  btnAlterar.addActionListener(e -> alterar());
  btnExcluir.addActionListener(e -> excluir());
  btnLimpar.addActionListener(e -> limpar());
+ btnPesquisar.addActionListener(e -> pesquisar());
  tabela.getSelectionModel().addListSelectionListener(e -> selecionar());
  carregarTabela();
  }
@@ -97,6 +107,43 @@ public class TelaProdutos extends JFrame {
  mostrarErro(e);
  }
  }
+
+ private void pesquisar() {
+    String trecho = txtPesquisa.getText().trim();
+
+    try {
+        modelo.setRowCount(0);
+
+        List<Produto> produtos;
+
+        if (trecho.isEmpty()) {
+            produtos = dao.listar();
+        } else {
+            produtos = dao.buscarPorDescricao(trecho);
+        }
+
+        for (Produto p : produtos) {
+            modelo.addRow(new Object[] {
+                p.getId(),
+                p.getCodigo(),
+                p.getDescricao(),
+                String.format("%.2f", p.getPreco()),
+                p.getEstoque()
+            });
+        }
+
+        if (produtos.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Nenhum produto encontrado."
+            );
+        }
+
+    } catch (SQLException e) {
+        mostrarErro(e);
+    }
+ }
+
  // 5. Ao clicar em uma linha, copia os dados para os campos
  private void selecionar() {
  int linha = tabela.getSelectedRow();
