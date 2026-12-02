@@ -17,4 +17,4 @@ pelo terminal ('MenuProdutos') ou por uma janela ('TelaProdutos').
 
 ### Autor
 
-Fábio Pires Rodrigues https://github.com/fabioprodrigues-cloud/nigga2
+Fábio Pires Rodrigues https://github.com/fabioprodrigues-cloud/CRUD_Produto.git
